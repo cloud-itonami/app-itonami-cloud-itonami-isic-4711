@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-4711
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.communityretailops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-4711")
+  (:iri-base "https://itonami.cloud/ns/community-retail-ops#")
+
+  (class :community-retail-ops/ProductSku
+    (:extends [:kotoba/Resource])
+    (:implements [:community-retail-ops/DomainGovernedArtifact])
+    (:primary-key :community-retail-ops/entityId)
+    (:required [:community-retail-ops/entityId :community-retail-ops/eanBarcode :community-retail-ops/productName :community-retail-ops/categoryCode :community-retail-ops/unitPrice :community-retail-ops/isPerishable :community-retail-ops/lastUpdated])
+    (:invariant "Every ProductSku.eanBarcode must pass EAN-13 checksum validation at creation time.")
+    (:meaning "Validates EAN-13 barcode structure and checksum before SKU registration."))
+
+  (class :community-retail-ops/InventoryLot
+    (:extends [:kotoba/Resource])
+    (:implements [:community-retail-ops/DomainGovernedArtifact])
+    (:primary-key :community-retail-ops/entityId)
+    (:required [:community-retail-ops/entityId :community-retail-ops/skuRef :community-retail-ops/quantityOnHand :community-retail-ops/expiryDate :community-retail-ops/storageZone :community-retail-ops/reorderPoint :community-retail-ops/lastCountedAt])
+    (:invariant "An InventoryLot.quantityOnHand must never drop below zero; replenishment is mandatory when below reorderPoint.")
+    (:meaning "Monitors inventory levels and triggers replenishment when stock falls below reorder point."))
+
+  (class :community-retail-ops/PointOfSaleTransaction
+    (:extends [:kotoba/Resource])
+    (:implements [:community-retail-ops/DomainGovernedArtifact])
+    (:primary-key :community-retail-ops/entityId)
+    (:required [:community-retail-ops/entityId :community-retail-ops/transactionTimestamp :community-retail-ops/totalAmount :community-retail-ops/paymentMethod :community-retail-ops/isRegulatoryCompliant :community-retail-ops/operatorId])
+    (:invariant "A PointOfSaleTransaction.isRegulatoryCompliant must be true before the transaction is committed to the ledger.")
+    (:meaning "Enforces regulatory compliance checks before a sale transaction is finalized."))
+
+  (class :community-retail-ops/ReplenishmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:community-retail-ops/DomainGovernedArtifact])
+    (:primary-key :community-retail-ops/entityId)
+    (:required [:community-retail-ops/entityId :community-retail-ops/skuRef :community-retail-ops/orderQuantity :community-retail-ops/supplierName :community-retail-ops/status :community-retail-ops/expectedDelivery])
+    (:invariant "All mutating actions require RetailOperator.isActive to be true and role to be owner or manager.")
+    (:meaning "Ensures only active, certified operators can execute transactions or modify inventory."))
+
+  (class :community-retail-ops/RegulatoryAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:community-retail-ops/DomainGovernedArtifact])
+    (:primary-key :community-retail-ops/entityId)
+    (:required [:community-retail-ops/entityId :community-retail-ops/jurisdictionCode :community-retail-ops/assessmentTimestamp :community-retail-ops/complianceScore :community-retail-ops/isCompliant :community-retail-ops/violationDetails])
+    (:invariant "InventoryLot.expiryDate must be set for all lots where ProductSku.isPerishable is true.")
+    (:meaning "Tracks expiry dates on perishable inventory lots and flags near-expiry items."))
+
+  (class :community-retail-ops/RetailOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:community-retail-ops/DomainGovernedArtifact])
+    (:primary-key :community-retail-ops/entityId)
+    (:required [:community-retail-ops/entityId :community-retail-ops/operatorName :community-retail-ops/role :community-retail-ops/isActive :community-retail-ops/certifiedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An individual or entity authorized to operate the retail business, manage inventory, and process transactions."))
+
+  (relation :community-retail-ops/skuHasInventoryLot
+    (:from :community-retail-ops/ProductSku)
+    (:to :community-retail-ops/InventoryLot)
+    (:foreign-key :community-retail-ops/entityId))
+
+  (relation :community-retail-ops/transactionContainsSku
+    (:from :community-retail-ops/PointOfSaleTransaction)
+    (:to :community-retail-ops/ProductSku)
+    (:foreign-key :community-retail-ops/entityId))
+
+  (relation :community-retail-ops/replenishmentForSku
+    (:from :community-retail-ops/ReplenishmentOrder)
+    (:to :community-retail-ops/ProductSku)
+    (:foreign-key :community-retail-ops/entityId))
+
+  (relation :community-retail-ops/assessmentCoversTransaction
+    (:from :community-retail-ops/RegulatoryAssessment)
+    (:to :community-retail-ops/PointOfSaleTransaction)
+    (:foreign-key :community-retail-ops/entityId))
+
+  (relation :community-retail-ops/operatorExecutedTransaction
+    (:from :community-retail-ops/RetailOperator)
+    (:to :community-retail-ops/PointOfSaleTransaction)
+    (:foreign-key :community-retail-ops/entityId))
+
+  (action :community-retail-ops/register-new-sku
+    (:target :community-retail-ops/ProductSku)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new product SKU record with barcode validation and initial pricing."))
+
+  (action :community-retail-ops/adjust-inventory-count
+    (:target :community-retail-ops/InventoryLot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update the physical quantity on hand for an inventory lot after a stocktake."))
+
+  (action :community-retail-ops/post-sale-transaction
+    (:target :community-retail-ops/PointOfSaleTransaction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a completed point-of-sale transaction and trigger regulatory compliance checks."))
+
+  (action :community-retail-ops/submit-replenishment-order
+    (:target :community-retail-ops/ReplenishmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create and submit a restock order when inventory falls below the reorder point."))
+
+  (action :community-retail-ops/run-regulatory-assessment
+    (:target :community-retail-ops/RegulatoryAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a jurisdiction-specific consumer-protection and unit-pricing compliance evaluation."))
+
+  (action :community-retail-ops/deactivate-operator
+    (:target :community-retail-ops/RetailOperator)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Revoke an operator's active status and prevent further transaction processing."))
+
+)
