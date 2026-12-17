@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PointOfSaleTransaction } from './PointOfSaleTransaction.js';
+import type { Isic4711SchemeEntry } from './Isic4711SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RetailOperator {
+export namespace Isic4711Receipt {
   export type PropertyKeys =
-    | 'certifiedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'operatorName'
-    | 'role'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly executedTransactions: PointOfSaleTransaction.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isic4711SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CertifiedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly certifiedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace RetailOperator {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace RetailOperator {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperatorName'
+     *   display name: 'ReceiptId'
      */
-    readonly operatorName: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Role'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly role: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace RetailOperator {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RetailOperator, RetailOperator.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic4711Receipt, Isic4711Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RetailOperator.Props = keyof RetailOperator.Props,
-  > = $Osdk.Instance<RetailOperator, OPTIONS, K>;
+    K extends keyof Isic4711Receipt.Props = keyof Isic4711Receipt.Props,
+  > = $Osdk.Instance<Isic4711Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RetailOperator.Props = keyof RetailOperator.Props,
+    K extends keyof Isic4711Receipt.Props = keyof Isic4711Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RetailOperator extends $ObjectTypeDefinition {
+export interface Isic4711Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RetailOperator';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic4711Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RetailOperator.ObjectSet;
-    props: RetailOperator.Props;
-    linksType: RetailOperator.Links;
-    strictProps: RetailOperator.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RetailOperator';
-    description: 'An individual or entity authorized to operate the retail business, manage inventory, and process transactions.';
-    displayName: 'Retail Operator';
+    objectSet: Isic4711Receipt.ObjectSet;
+    props: Isic4711Receipt.Props;
+    linksType: Isic4711Receipt.Links;
+    strictProps: Isic4711Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic4711Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-4711.';
+    displayName: 'ISIC-4711 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface RetailOperator extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executedTransactions: $ObjectMetadata.Link<PointOfSaleTransaction, true>;
+      schemeEntry: $ObjectMetadata.Link<Isic4711SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CertifiedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      certifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface RetailOperator extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface RetailOperator extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperatorName'
+       *   display name: 'ReceiptId'
        */
-      operatorName: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Role'
+       *   display name: 'RepositoryAnchorId'
        */
-      role: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface RetailOperator extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RetailOperator';
+    rid: 'ri.Isic4711Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RetailOperator = {
+export const Isic4711Receipt = {
   type: 'object',
-  apiName: 'RetailOperator',
+  apiName: 'Isic4711Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RetailOperator',
+    rid: 'ri.Isic4711Receipt',
   },
-} satisfies RetailOperator & { internalDoNotUseMetadata: { rid: string } } as RetailOperator;
+} satisfies Isic4711Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic4711Receipt;

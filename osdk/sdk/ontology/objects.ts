@@ -1,6 +1,6 @@
-export { InventoryLot } from './objects/InventoryLot.js';
-export { PointOfSaleTransaction } from './objects/PointOfSaleTransaction.js';
-export { ProductSku } from './objects/ProductSku.js';
-export { RegulatoryAssessment } from './objects/RegulatoryAssessment.js';
-export { ReplenishmentOrder } from './objects/ReplenishmentOrder.js';
-export { RetailOperator } from './objects/RetailOperator.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isic4711ConceptNode } from './objects/Isic4711ConceptNode.js';
+export { Isic4711CrosswalkEdge } from './objects/Isic4711CrosswalkEdge.js';
+export { Isic4711Receipt } from './objects/Isic4711Receipt.js';
+export { Isic4711SchemeEntry } from './objects/Isic4711SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
