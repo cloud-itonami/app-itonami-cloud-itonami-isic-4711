@@ -1,23 +1,16 @@
-export {
-  adjustInventoryCount,
-  deactivateOperator,
-  postSaleTransaction,
-  registerNewSku,
-  runRegulatoryAssessment,
-  submitReplenishmentOrder,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  InventoryLot,
-  PointOfSaleTransaction,
-  ProductSku,
-  RegulatoryAssessment,
-  ReplenishmentOrder,
-  RetailOperator,
+  RepositoryAnchor,
+  Isic4711ConceptNode,
+  Isic4711CrosswalkEdge,
+  Isic4711Receipt,
+  Isic4711SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
